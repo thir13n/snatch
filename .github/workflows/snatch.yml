@@ -59,8 +59,13 @@ jobs:
           SNATCH_START: ${{ inputs.start }}
           SNATCH_END: ${{ inputs.end }}
           SNATCH_MODE: ${{ inputs.mode }}
+          YT_COOKIES: ${{ secrets.YT_COOKIES }}
         run: |
           args=("$SNATCH_URL" --fps "${SNATCH_FPS:-12}" -o snatch-loot.zip)
+          if [ -n "$YT_COOKIES" ]; then
+            printf '%s\n' "$YT_COOKIES" > "$RUNNER_TEMP/cookies.txt"
+            args+=(--cookies "$RUNNER_TEMP/cookies.txt")
+          fi
           [ -n "$SNATCH_START" ] && args+=(--start "$SNATCH_START")
           [ -n "$SNATCH_END" ] && args+=(--end "$SNATCH_END")
           case "$SNATCH_MODE" in

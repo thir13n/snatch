@@ -78,14 +78,19 @@ def need(tool):
         die(f"no '{tool}' on this machine. Can't crack a safe without tools. See the README.")
 
 
-def download(url, workdir, max_height):
+def download(url, workdir, max_height, cookies=None):
     out = workdir / "source.%(ext)s"
     fmt = f"bv*[height<={max_height}]/bv*/b[height<={max_height}]/b"
-    cmd = [sys.executable, "-m", "yt_dlp", "-f", fmt, "--no-playlist", "-o", str(out), url]
+    cmd = [sys.executable, "-m", "yt_dlp", "-f", fmt, "--no-playlist", "-o", str(out)]
+    if cookies:
+        cmd += ["--cookies", str(cookies)]
+    cmd.append(url)
     try:
         subprocess.run(cmd, check=True)
     except subprocess.CalledProcessError:
-        die("couldn't get in. Check the link, or update yt-dlp: pip install -U yt-dlp")
+        die("couldn't get in. Check the link, or update yt-dlp: pip install -U yt-dlp. "
+            "If it said to sign in to prove you're not a bot, the site spotted the crew: "
+            "see 'cookies' in the README.")
     files = [f for f in workdir.glob("source.*") if f.suffix not in (".part", ".ytdl")]
     if not files:
         die("we got in, but the safe was empty (no video file found).")
@@ -156,6 +161,7 @@ def main():
     p.add_argument("--no-frames", action="store_true", help="sheets only, travel light")
     p.add_argument("--no-sheets", action="store_true", help="frames only, no table layout")
     p.add_argument("--max-height", type=int, default=720, help="download quality cap (default 720)")
+    p.add_argument("--cookies", help="cookies.txt for sites that want you signed in")
     p.add_argument("--keep-video", action="store_true", help="put the silent video in the bag too")
     a = p.parse_args()
 
@@ -172,7 +178,7 @@ def main():
         if src.exists():
             video, name = src, src.stem
         else:
-            video, name = download(a.source, work, a.max_height), "loot"
+            video, name = download(a.source, work, a.max_height, a.cookies), "loot"
 
         span = (end if end is not None else duration(video)) - (start or 0.0)
         if span <= 0:

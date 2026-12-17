@@ -15,7 +15,9 @@ Nothing to install. GitHub's own machines pull the job for you, and it works fro
 3. Press **Run workflow**, paste the YouTube link, and set the frame rate, times or mode if you like.
 4. When the run finishes, open it and download **snatch-loot** from the bottom of the page. That's your zip. It stays there for 14 days.
 
-**Heads up:** YouTube sometimes blocks downloads from GitHub's servers. If a run fails with a message about a bot or signing in, that's why, not a broken link. Try again later, or run Snatch on your own machine with the steps below.
+**Heads up:** YouTube often blocks downloads from GitHub's servers. If a run fails with "Sign in to confirm you're not a bot", that's the block, not a broken link. Links from most other video sites, and direct .mp4 links, aren't blocked.
+
+**Getting past YouTube's block (one-time setup):** sign in to YouTube in your browser (a spare Google account is safest, since YouTube can flag accounts used this way), export its cookies to a cookies.txt file with a browser extension, and save the whole file's text as a repository secret named `YT_COOKIES` (Settings, Secrets and variables, Actions, New repository secret). Runs use it from then on. Cookies expire now and then; when the block comes back, export and save them again.
 
 ## The crew you'll need
 
@@ -50,6 +52,7 @@ python snatch.py clip.mp4
 | `--sheet-every 2` | seconds between sheet frames | picked for you |
 | `--no-frames` | sheets only (good for a regular chat) | off |
 | `--no-sheets` | frames only (good for a coding agent) | off |
+| `--cookies cookies.txt` | sign in for sites that ask | none |
 | `--keep-video` | add the silent video to the zip | off |
 | `-o take.zip` | where to stash the zip | `snatch-<name>.zip` |
 
