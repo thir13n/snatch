@@ -1,0 +1,72 @@
+name: Snatch (pull a job)
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "The mark: a YouTube link"
+        required: true
+      fps:
+        description: "Frames lifted per second"
+        default: "12"
+      start:
+        description: "Start time, e.g. 1:30 (blank = from the top)"
+        required: false
+      end:
+        description: "End time, e.g. 4:00 (blank = to the end)"
+        required: false
+      mode:
+        description: "What goes in the bag"
+        type: choice
+        default: "frames + sheets"
+        options:
+          - "frames + sheets"
+          - "sheets only"
+          - "frames only"
+
+permissions:
+  contents: read
+
+jobs:
+  heist:
+    name: The heist
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Meet the crew
+        uses: actions/checkout@v4
+
+      - name: Hire a driver (Python)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Bring the tools (ffmpeg and yt-dlp)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python -m pip install --quiet --upgrade yt-dlp
+
+      - name: Pull the job
+        env:
+          SNATCH_URL: ${{ inputs.url }}
+          SNATCH_FPS: ${{ inputs.fps }}
+          SNATCH_START: ${{ inputs.start }}
+          SNATCH_END: ${{ inputs.end }}
+          SNATCH_MODE: ${{ inputs.mode }}
+        run: |
+          args=("$SNATCH_URL" --fps "${SNATCH_FPS:-12}" -o snatch-loot.zip)
+          [ -n "$SNATCH_START" ] && args+=(--start "$SNATCH_START")
+          [ -n "$SNATCH_END" ] && args+=(--end "$SNATCH_END")
+          case "$SNATCH_MODE" in
+            "sheets only") args+=(--no-frames) ;;
+            "frames only") args+=(--no-sheets) ;;
+          esac
+          python snatch.py "${args[@]}"
+
+      - name: Stash the loot
+        uses: actions/upload-artifact@v4
+        with:
+          name: snatch-loot
+          path: snatch-loot.zip
+          retention-days: 14

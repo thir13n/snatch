@@ -6,6 +6,17 @@ You bring the link. Snatch cases the joint, grabs the video (no audio, nobody ne
 
 Built to hand an AI a movement reference: timing, pacing, feel. Frames keep a steady rate and carry their time in the file name, so whoever opens the bag can measure how long a move takes.
 
+## Run it from GitHub (no setup)
+
+Nothing to install. GitHub's own machines pull the job for you, and it works from the GitHub mobile app too.
+
+1. Open the **Actions** tab on this repo.
+2. Pick **Snatch (pull a job)** on the left.
+3. Press **Run workflow**, paste the YouTube link, and set the frame rate, times or mode if you like.
+4. When the run finishes, open it and download **snatch-loot** from the bottom of the page. That's your zip. It stays there for 14 days.
+
+**Heads up:** YouTube sometimes blocks downloads from GitHub's servers. If a run fails with a message about a bot or signing in, that's why, not a broken link. Try again later, or run Snatch on your own machine with the steps below.
+
 ## The crew you'll need
 
 - **Python 3.9+**
