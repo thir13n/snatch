@@ -74,9 +74,12 @@ jobs:
           esac
           python snatch.py "${args[@]}"
 
+      - name: Unpack the bag (so the download is one zip, not a zip in a zip)
+        run: unzip -q snatch-loot.zip -d loot
+
       - name: Stash the loot
         uses: actions/upload-artifact@v4
         with:
           name: snatch-loot
-          path: snatch-loot.zip
+          path: loot/
           retention-days: 14

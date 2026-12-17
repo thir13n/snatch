@@ -6,6 +6,21 @@ You bring the link. Snatch cases the joint, grabs the video (no audio, nobody ne
 
 Built to hand an AI a movement reference: timing, pacing, feel. Frames keep a steady rate and carry their time in the file name, so whoever opens the bag can measure how long a move takes.
 
+## The web page (paste a link, get a zip)
+
+Once GitHub Pages is on for this repo, the page lives at **https://thir13n.github.io/snatch/**. Paste a link, press **Pull the job**, and it hands you the zip when the run finishes. It works on a phone or tablet.
+
+The page starts the job on GitHub for you, so it needs a GitHub key once:
+
+1. Open GitHub's new token page (Settings, Developer settings, Personal access tokens, Fine-grained tokens, Generate new token).
+2. Name it Snatch, pick an expiry, and under **Repository access** choose **Only select repositories**, then **snatch**.
+3. Under **Permissions**, set **Actions** to **Read and write**. Nothing else.
+4. Generate it, copy it, and paste it into the page when it asks (or tap **Your key**).
+
+The key stays in that browser only and is sent nowhere but GitHub. **Forget my key** clears it. Anyone can open the page, but without your key it can't start anything.
+
+If a browser won't hand over the zip directly, the page gives you a button to the run page, where **snatch-loot** sits at the bottom.
+
 ## Run it from GitHub (no setup)
 
 Nothing to install. GitHub's own machines pull the job for you, and it works from the GitHub mobile app too.

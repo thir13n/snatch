@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#16120d">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://api.github.com https://*.blob.core.windows.net https://*.actions.githubusercontent.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Snatch: frame heists, done quiet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap">
+<style>
+/*
+  Direction: sly, punchy, tactile. Play mode, used one-handed on a phone or iPad.
+  Colors (OKLCH): ink ground, paper text, loot gold as a button ground only,
+  tape stripe, alarm red for trouble. Type: Anton display, system text, mono radio log.
+  Signature: the case file gets a rubber stamp when the job lands.
+  Motion: Confident preset; one bouncy moment (the stamp). Reduced motion keeps fades.
+*/
+:root {
+  --ink: oklch(17% .014 65);
+  --ink-2: oklch(22% .016 65);
+  --ink-3: oklch(30% .018 65);
+  --paper: oklch(93% .022 85);
+  --muted: oklch(74% .025 80);
+  --gold: oklch(82% .15 82);
+  --gold-ink: oklch(20% .03 70);
+  --alarm: oklch(71% .17 28);
+  --ok: oklch(80% .14 150);
+  --line: oklch(36% .02 70);
+  --field-line: oklch(58% .02 75);
+
+  --r-ctl: 8px; --r-card: 16px;
+  --dur-micro: 100ms; --dur-fast: 150ms; --dur-base: 200ms; --dur-moderate: 250ms;
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+  --ease-exit: cubic-bezier(.4, 0, 1, 1);
+  --spring-bouncy: cubic-bezier(.3, 1.4, .5, 1);
+  --dur-spring-bouncy: 840ms;
+  --motion: 0;
+}
+@supports (transition-timing-function: linear(0, 1)) { :root {
+  --spring-bouncy: linear(0, 0.003 0.7%, 0.017 1.8%, 0.045 3.0%, 0.088 4.4%, 0.147 5.9%, 0.215 7.5%, 0.293 9.2%, 0.377 10.9%, 0.465 12.7%, 0.550 14.6%, 0.632 16.5%, 0.712 18.5%, 0.782 20.5%, 0.844 22.6%, 0.896 24.7%, 0.941 26.8%, 0.976 29.0%, 1.002 31.3%, 1.022 33.6%, 1.034 35.9%, 1.042 38.2%, 1.045 40.6%, 1.045 43.0%, 1.042 45.5%, 1.038 48.0%, 1.033 50.5%, 1.027 53.0%, 1.022 55.6%, 1.017 58.2%, 1.012 60.8%, 1.008 63.4%, 1.005 66.1%, 1.002 68.8%, 1.001 71.5%, 0.999 74.3%, 0.999 77.0%, 0.998 79.8%, 0.998 82.6%, 0.998 85.5%, 0.998 88.3%, 0.998 91.2%, 0.999 94.1%, 0.999 97.1%, 1);
+} }
+@media (prefers-reduced-motion: no-preference) { :root { --motion: 1; } }
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100dvh;
+  background: var(--ink); color: var(--paper);
+  font: 400 1.0625rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  padding: 0 max(16px, env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+.tape {
+  height: 14px; margin: 0 calc(-1 * max(16px, env(safe-area-inset-left)));
+  background: repeating-linear-gradient(-45deg, var(--gold) 0 14px, var(--ink) 14px 28px);
+}
+main { max-width: 640px; margin: 0 auto; }
+header { padding: 28px 0 8px; display: flex; align-items: end; justify-content: space-between; gap: 12px; }
+h1 {
+  font-family: Anton, "Arial Narrow", Impact, sans-serif; font-weight: 400;
+  font-size: clamp(3.5rem, 15vw, 6rem); line-height: .9; letter-spacing: .01em;
+  margin: 0; text-transform: uppercase;
+}
+.tag { margin: 6px 0 0; color: var(--muted); font-size: 1rem; }
+.key-btn {
+  flex: none; min-height: 44px; padding: 0 14px; border-radius: var(--r-ctl);
+  border: 1px solid var(--field-line); background: var(--ink-2); color: var(--paper);
+  font: inherit; font-size: .9375rem; cursor: pointer;
+}
+.card {
+  position: relative; margin-top: 20px; padding: 20px; border-radius: var(--r-card);
+  background: var(--ink-2); border: 1px solid var(--line);
+  box-shadow: 0 1px 2px oklch(0% 0 0 / .25), 0 8px 24px oklch(0% 0 0 / .2);
+}
+.file-label {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .8125rem;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px;
+}
+label { display: block; font-weight: 600; margin-bottom: 6px; }
+.hint { color: var(--muted); font-size: .9375rem; margin: 6px 0 0; }
+.row { display: flex; gap: 8px; }
+input, select {
+  width: 100%; min-height: 48px; padding: 10px 12px; border-radius: var(--r-ctl);
+  border: 1px solid var(--field-line); background: var(--ink); color: var(--paper);
+  font: inherit; font-size: 1rem;
+}
+input::placeholder { color: oklch(60% .02 75); }
+.paste {
+  flex: none; min-width: 72px; min-height: 48px; border-radius: var(--r-ctl);
+  border: 1px solid var(--field-line); background: var(--ink-3); color: var(--paper); font: inherit; cursor: pointer;
+}
+details { margin-top: 16px; }
+summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--muted); font-weight: 600; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
+.grid .full { grid-column: 1 / -1; }
+.go {
+  width: 100%; min-height: 56px; margin-top: 20px; border: 0; border-radius: var(--r-ctl);
+  background: var(--gold); color: var(--gold-ink); cursor: pointer;
+  font-family: Anton, "Arial Narrow", Impact, sans-serif; font-size: 1.5rem; letter-spacing: .04em; text-transform: uppercase;
+  transition: scale var(--dur-micro) var(--ease-out), filter var(--dur-fast) var(--ease-out);
+}
+.go:active, .key-btn:active, .paste:active, .grab:active { scale: calc(1 - .03 * var(--motion)); }
+.go:disabled { filter: saturate(.3) brightness(.7); cursor: progress; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; box-shadow: 0 0 0 6px var(--ink); }
+
+#radio { margin-top: 20px; }
+#radio[hidden] { display: none; }
+.log {
+  list-style: none; margin: 0; padding: 0;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .9375rem;
+}
+.log li { padding: 4px 0; border-bottom: 1px dashed var(--line); }
+.log li:last-child { border-bottom: 0; color: var(--paper); }
+.log li:not(:last-child) { color: var(--muted); }
+.log li.new { animation: line-in var(--dur-moderate) var(--ease-out) both; }
+@keyframes line-in { from { opacity: 0; translate: 0 calc(8px * var(--motion)); } }
+.log li.bad { color: var(--alarm); }
+.stamp {
+  position: absolute; top: 14px; right: 14px; padding: 4px 10px;
+  border: 3px solid var(--ok); border-radius: 6px; color: var(--ok);
+  font-family: Anton, "Arial Narrow", Impact, sans-serif; font-size: 1.5rem; letter-spacing: .06em;
+  rotate: -8deg; opacity: .95; pointer-events: none;
+}
+.stamp.fail { border-color: var(--alarm); color: var(--alarm); }
+.stamp.in { animation: stamp-in var(--dur-spring-bouncy) var(--spring-bouncy) both; }
+@keyframes stamp-in { from { opacity: 0; scale: calc(1 + .6 * var(--motion)); } to { opacity: .95; scale: 1; } }
+.actions { display: grid; gap: 10px; margin-top: 16px; }
+.grab {
+  display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 16px;
+  border-radius: var(--r-ctl); background: var(--gold); color: var(--gold-ink); text-decoration: none; border: 0;
+  font-weight: 700; font-size: 1.0625rem; cursor: pointer; font-family: inherit;
+}
+.grab.quiet { background: var(--ink-3); color: var(--paper); border: 1px solid var(--line); }
+
+dialog {
+  width: min(560px, calc(100% - 32px)); border: 1px solid var(--line); border-radius: 20px;
+  background: var(--ink-2); color: var(--paper); padding: 22px;
+  opacity: 0; scale: calc(1 - .04 * var(--motion));
+  transition: opacity 175ms var(--ease-exit), scale 175ms var(--ease-exit), display 175ms, overlay 175ms;
+  transition-behavior: allow-discrete;
+}
+dialog[open] { opacity: 1; scale: 1; transition-duration: var(--dur-moderate); transition-timing-function: var(--ease-out); }
+@starting-style { dialog[open] { opacity: 0; scale: calc(1 - .04 * var(--motion)); } }
+dialog::backdrop { background: oklch(0% 0 0 / .6); }
+dialog h2 { font-family: Anton, "Arial Narrow", Impact, sans-serif; font-weight: 400; font-size: 2rem; margin: 0 0 8px; text-transform: uppercase; }
+dialog ol { padding-left: 1.3em; margin: 8px 0 16px; }
+dialog li { margin-bottom: 4px; }
+dialog a, footer a { color: var(--gold); }
+.dlg-actions { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+.dlg-actions button { flex: 1 1 140px; }
+.link-btn { background: none; border: 0; color: var(--muted); text-decoration: underline; font: inherit; min-height: 44px; cursor: pointer; padding: 0; }
+footer { margin-top: 28px; color: var(--muted); font-size: .9375rem; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (min-width: 768px) { .card { padding: 28px; } }
+@media (prefers-contrast: more) { :root { --muted: oklch(85% .02 80); --line: oklch(60% .02 70); } }
+</style>
+</head>
+<body>
+<div class="tape" aria-hidden="true"></div>
+<main>
+  <header>
+    <div>
+      <h1>Snatch</h1>
+      <p class="tag">Frame heists, done quiet. Link in, zip out.</p>
+    </div>
+    <button class="key-btn" id="keyBtn" type="button">Your key</button>
+  </header>
+
+  <form class="card" id="job" novalidate>
+    <p class="file-label">Case file / new job</p>
+    <label for="url">The mark</label>
+    <div class="row">
+      <input id="url" name="url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"
+             placeholder="Paste a YouTube link" required aria-describedby="urlHint">
+      <button class="paste" id="pasteBtn" type="button" hidden>Paste</button>
+    </div>
+    <p class="hint" id="urlHint">YouTube, most video sites, or a direct .mp4 link.</p>
+
+    <details>
+      <summary>Fine print (frame rate, times, what goes in the bag)</summary>
+      <div class="grid">
+        <div>
+          <label for="fps">Frames a second</label>
+          <select id="fps" name="fps">
+            <option>4</option><option>8</option><option selected>12</option><option>15</option><option>24</option><option>30</option>
+          </select>
+        </div>
+        <div>
+          <label for="mode">In the bag</label>
+          <select id="mode" name="mode">
+            <option selected>frames + sheets</option>
+            <option>sheets only</option>
+            <option>frames only</option>
+          </select>
+        </div>
+        <div>
+          <label for="start">Start at</label>
+          <input id="start" name="start" inputmode="numeric" placeholder="1:30" autocomplete="off">
+        </div>
+        <div>
+          <label for="end">Stop at</label>
+          <input id="end" name="end" inputmode="numeric" placeholder="4:00" autocomplete="off">
+        </div>
+        <p class="hint full">Leave the times blank to take the whole video. Sheets only is lighter for a chat upload.</p>
+      </div>
+    </details>
+
+    <button class="go" id="go" type="submit">Pull the job</button>
+  </form>
+
+  <section class="card" id="radio" hidden aria-labelledby="radioTitle">
+    <p class="file-label" id="radioTitle">Crew radio</p>
+    <ol class="log" id="log" aria-live="polite"></ol>
+    <div class="actions" id="actions"></div>
+  </section>
+
+  <footer>
+    <p>House rules: only take videos you're allowed to use. Your key stays on this device and only ever talks to GitHub.</p>
+  </footer>
+</main>
+
+<dialog id="keyDlg" aria-labelledby="keyTitle">
+  <form method="dialog" id="keyForm">
+    <h2 id="keyTitle">Key to the safehouse</h2>
+    <p>Snatch runs on GitHub, so it needs a GitHub key that can start the job. Make one once:</p>
+    <ol>
+      <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub's new token page</a>.</li>
+      <li>Name it Snatch, pick an expiry, and under Repository access choose <b>Only select repositories</b>, then <b>snatch</b>.</li>
+      <li>Under Permissions, set <b>Actions</b> to <b>Read and write</b>. Nothing else.</li>
+      <li>Generate it, copy it, and paste it here.</li>
+    </ol>
+    <label for="token">Your key</label>
+    <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_...">
+    <p class="hint">Kept in this browser only. Clear it any time.</p>
+    <div class="dlg-actions">
+      <button class="grab" id="saveKey" value="save">Keep it</button>
+      <button class="grab quiet" value="cancel" formnovalidate>Not now</button>
+    </div>
+    <button class="link-btn" id="forgetKey" type="button">Forget my key</button>
+  </form>
+</dialog>
+
+<script>
+(() => {
+  const OWNER = "thir13n", REPO = "snatch", WORKFLOW = "snatch.yml", REF = "main";
+  const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
+  const KEY = "snatch.key", RUN = "snatch.run";
+  const $ = (id) => document.getElementById(id);
+  const form = $("job"), go = $("go"), radio = $("radio"), log = $("log"), actions = $("actions");
+  const keyDlg = $("keyDlg"), tokenIn = $("token");
+
+  const PATTER = {
+    send: ["Phoning the crew...", "Calling in a favour...", "Waking up the driver..."],
+    queued: ["Crew's on the way. Traffic, apparently.", "Driver's circling the block...", "Waiting for the lookout to get in position..."],
+    working: ["Casing the joint...", "Cutting the glass...", "Lifting frames, one per tick...", "Laying the loot out on the table...", "Counting it twice, like a professional...", "Zipping the bag. Mind the dog."],
+    done: ["Clean getaway.", "In and out. Nobody saw nothing.", "Job's a good 'un."],
+  };
+  const pick = (k) => PATTER[k][Math.floor(Math.random() * PATTER[k].length)];
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const token = () => localStorage.getItem(KEY) || "";
+
+  function say(text, cls) {
+    const li = document.createElement("li");
+    li.textContent = text;
+    li.className = "new" + (cls ? " " + cls : "");
+    log.append(li);
+    radio.hidden = false;
+  }
+  function clearRadio() {
+    log.textContent = ""; actions.textContent = "";
+    radio.querySelector(".stamp")?.remove();
+  }
+  function stamp(word, fail) {
+    const s = document.createElement("div");
+    s.className = "stamp in" + (fail ? " fail" : "");
+    s.textContent = word; s.setAttribute("aria-hidden", "true");
+    radio.append(s);
+  }
+  function action(label, href, quiet) {
+    const a = document.createElement("a");
+    a.className = "grab" + (quiet ? " quiet" : "");
+    a.textContent = label; a.href = href; a.target = "_blank"; a.rel = "noopener";
+    actions.append(a);
+    return a;
+  }
+
+  async function gh(path, opts = {}) {
+    const res = await fetch(path.startsWith("http") ? path : API + path, {
+      ...opts,
+      headers: {
+        Accept: "application/vnd.github+json",
+        Authorization: `Bearer ${token()}`,
+        "X-GitHub-Api-Version": "2022-11-28",
+        ...(opts.body ? { "Content-Type": "application/json" } : {}),
+        ...(opts.headers || {}),
+      },
+    });
+    if (res.status === 401) throw new Error("GitHub didn't recognise your key. Tap Your key and paste a fresh one.");
+    if (res.status === 403 || res.status === 404) throw new Error("Your key can't reach the snatch repo. Check it has Actions: Read and write on snatch.");
+    if (!res.ok && res.status !== 204) {
+      let msg = `GitHub said ${res.status}.`;
+      try { const j = await res.json(); if (j.message) msg += " " + j.message; } catch {}
+      throw new Error(msg);
+    }
+    return res;
+  }
+
+  async function recentRunIds() {
+    const r = await gh(`/actions/workflows/${WORKFLOW}/runs?event=workflow_dispatch&per_page=10`);
+    const j = await r.json();
+    return j.workflow_runs || [];
+  }
+
+  async function dispatch(inputs) {
+    const before = new Set((await recentRunIds()).map((r) => r.id));
+    const res = await gh(`/actions/workflows/${WORKFLOW}/dispatches`, {
+      method: "POST", body: JSON.stringify({ ref: REF, inputs }),
+    });
+    if (res.status === 200) {
+      try { const j = await res.json(); if (j.workflow_run_id) return j.workflow_run_id; } catch {}
+    }
+    for (let i = 0; i < 20; i++) {
+      await sleep(3000);
+      const fresh = (await recentRunIds()).find((r) => !before.has(r.id));
+      if (fresh) return fresh.id;
+    }
+    throw new Error("The crew never showed. Check the Actions tab on GitHub.");
+  }
+
+  async function watch(id) {
+    localStorage.setItem(RUN, String(id));
+    let last = "", ticks = 0, run;
+    for (;;) {
+      run = await (await gh(`/actions/runs/${id}`)).json();
+      if (run.status === "completed") break;
+      const phase = run.status === "in_progress" ? "working" : "queued";
+      if (phase !== last || ++ticks % 4 === 0) { say(pick(phase)); last = phase; }
+      await sleep(5000);
+    }
+    localStorage.removeItem(RUN);
+    if (run.conclusion === "success") return finish(run);
+    return failed(run);
+  }
+
+  async function finish(run) {
+    say(pick("done"));
+    stamp("SNATCHED");
+    const arts = await (await gh(`/actions/runs/${run.id}/artifacts`)).json();
+    const art = (arts.artifacts || [])[0];
+    const btn = document.createElement("button");
+    btn.className = "grab"; btn.type = "button";
+    btn.textContent = art ? `Grab the bag (.zip, ${(art.size_in_bytes / 1e6).toFixed(1)} MB)` : "Grab the bag (.zip)";
+    actions.append(btn);
+    action("Or get it from the run page", run.html_url, true);
+    btn.addEventListener("click", async () => {
+      if (!art) { location.href = run.html_url; return; }
+      btn.disabled = true; btn.textContent = "Fetching the bag...";
+      try {
+        const res = await gh(art.archive_download_url);
+        const blob = await res.blob();
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `snatch-${run.id}.zip`;
+        document.body.append(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+        btn.textContent = "Bag's in your downloads";
+        say("Bag delivered to your downloads. Drop it in Drive from there.");
+      } catch (e) {
+        btn.remove();
+        say("This browser wouldn't take the bag directly. Open the run page and tap snatch-loot at the bottom.");
+        actions.querySelector("a.grab")?.classList.remove("quiet");
+      }
+    }, { once: true });
+  }
+
+  async function failed(run) {
+    stamp("BUSTED", true);
+    let why = "The job went sideways.";
+    try {
+      const jobs = await (await gh(`/actions/runs/${run.id}/jobs`)).json();
+      const step = jobs.jobs?.[0]?.steps?.find((s) => s.conclusion === "failure");
+      if (step?.name === "Pull the job") why = "The job went sideways at the scene. If it was a YouTube link, YouTube likely spotted GitHub's servers and asked them to sign in. The README says how to get past that, or try a link from another site.";
+      else if (step) why = `The job went sideways at "${step.name}".`;
+    } catch {}
+    say(why, "bad");
+    action("See what happened", run.html_url, true);
+  }
+
+  async function pull(e) {
+    e.preventDefault();
+    const url = $("url").value.trim();
+    if (!/^https?:\/\/\S+$/i.test(url)) { $("url").focus(); clearRadio(); say("Need a proper link, starting with https://", "bad"); return; }
+    if (!token()) { openKey(); return; }
+    const inputs = { url, fps: $("fps").value, mode: $("mode").value };
+    const start = $("start").value.trim(), end = $("end").value.trim();
+    if (start) inputs.start = start;
+    if (end) inputs.end = end;
+    go.disabled = true; clearRadio(); say(pick("send"));
+    try {
+      const id = await dispatch(inputs);
+      say("Crew's assembled. Job's on.");
+      await watch(id);
+    } catch (err) {
+      say(err.message, "bad");
+    } finally {
+      go.disabled = false;
+    }
+  }
+
+  function openKey() { tokenIn.value = token(); keyDlg.showModal(); tokenIn.focus(); }
+  $("keyBtn").addEventListener("click", openKey);
+  $("saveKey").addEventListener("click", () => {
+    const v = tokenIn.value.trim();
+    if (v) localStorage.setItem(KEY, v);
+  });
+  $("forgetKey").addEventListener("click", () => {
+    localStorage.removeItem(KEY); tokenIn.value = ""; keyDlg.close();
+    clearRadio(); say("Key forgotten. Nothing of yours is left on this device.");
+  });
+  keyDlg.addEventListener("close", () => {
+    if (keyDlg.returnValue === "save" && token() && $("url").value.trim()) form.requestSubmit();
+  });
+  form.addEventListener("submit", pull);
+
+  if (navigator.clipboard?.readText) {
+    const p = $("pasteBtn"); p.hidden = false;
+    p.addEventListener("click", async () => {
+      try { $("url").value = (await navigator.clipboard.readText()).trim(); $("url").focus(); } catch {}
+    });
+  }
+
+  const pending = localStorage.getItem(RUN);
+  if (pending && token()) {
+    go.disabled = true; say("Picking up the radio on a job already running...");
+    watch(Number(pending)).catch((err) => say(err.message, "bad")).finally(() => { go.disabled = false; });
+  }
+})();
+</script>
+</body>
+</html>
